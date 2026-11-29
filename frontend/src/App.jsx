@@ -3,8 +3,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 // Reads from .env.local in development, or from Vercel env vars in production.
-// Fallback to Hugging Face Space URL if env var is not set.
-const API_BASE = import.meta.env.VITE_API_URL || 'https://sunny9523-agentic-rag.hf.space';
+// In production, VITE_API_URL must point to the Render backend.
+// Falls back to the local backend if it is not set.
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const API_KEY = import.meta.env.VITE_API_KEY || '';
 const SESSION_STORAGE_KEY = 'autodoc-rag-session-id';
 

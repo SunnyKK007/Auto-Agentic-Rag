@@ -4,9 +4,7 @@
   <a href="https://auto-agentic-rag.vercel.app/">
     <img src="https://img.shields.io/badge/LIVE_DEMO-VERCEL-black?style=for-the-badge&logo=vercel" alt="Vercel Live Demo" />
   </a>
-  <a href="https://huggingface.co/spaces/Sunny9523/Agentic-Rag">
-    <img src="https://img.shields.io/badge/BACKEND-HUGGING_FACE-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Backend" />
-  </a>
+  <img src="https://img.shields.io/badge/BACKEND-RENDER-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Render Backend" />
   <img src="https://img.shields.io/badge/FRONTEND-REACT_%2B_VITE-0088cc?style=for-the-badge&logo=react&logoColor=white" alt="React Vite Frontend" />
 </p>
 
@@ -226,17 +224,22 @@ On your first Drive ingestion, a browser window will open asking you to sign in 
 
 ## ▲ Cloud Deployment
 
-### Deploy Backend to Hugging Face
-1. Create a **Blank Docker Space** on huggingface.co/spaces.
-2. Push your repository to the Space using Git. Hugging Face will automatically detect the `Dockerfile` and build your backend.
-3. In your Space Settings -> Variables and secrets, add your `GEMINI_API_KEY`, `SERPER_API_KEY`, and a strong `API_KEY` password.
+### Deploy Backend to Render
+1. In Render, create a new **Blueprint** and connect this GitHub repository. Render reads `render.yaml` and creates the `auto-agentic-rag-backend` web service from the `backend/` folder.
+2. In the service's **Environment** settings, add your `GEMINI_API_KEY`, `SERPER_API_KEY`, a strong `API_KEY` password, and `ALLOWED_ORIGINS` (your Vercel URL).
+3. Every push to `main` redeploys the backend.
+
+> On Render's free plan the disk is ephemeral, so uploaded documents (ChromaDB) are cleared when the service restarts or redeploys.
 
 ### Deploy Frontend to Vercel
 1. Import your GitHub repository into Vercel.
 2. Set the Root Directory to `frontend/`.
 3. Add the Environment Variables:
-   *   `VITE_API_URL`: Your Hugging Face Space URL.
-   *   `VITE_API_KEY`: The exact same password you set in Hugging Face.
+   *   `VITE_API_URL`: Your Render service URL (for example `https://<service-name>.onrender.com`).
+   *   `VITE_API_KEY`: The exact same password you set as `API_KEY` in Render.
+
+### Docker (optional)
+The `Dockerfile` builds the backend as a container for any Docker host. It listens on `$PORT` (default `8000`).
 
 ---
 Built by Sunny Kant Kumar.

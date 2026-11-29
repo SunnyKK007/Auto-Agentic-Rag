@@ -268,5 +268,5 @@ async def query_agent(request: QueryRequest, _: None = Depends(require_api_key))
 
 @app.get("/api/health")
 async def health():
-    """Simple health-check endpoint for Fly.io and monitoring."""
+    """Simple health-check endpoint for Render and monitoring."""
     return {"status": "ok"}

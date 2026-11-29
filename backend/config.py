@@ -16,8 +16,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     api_key: str = ""
     serper_api_key: str = ""
-    # In production (Fly.io) this is overridden by the [env] block in fly.toml
-    # pointing to the persistent volume at /data/chroma_db.
+    # Overridden by the CHROMA_DB_DIR environment variable (set in render.yaml).
     # Locally it falls back to ./chroma_db for development.
     chroma_db_dir: str = "./chroma_db"
     # Comma-separated list of allowed CORS origins.

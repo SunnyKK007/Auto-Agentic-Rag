@@ -66,7 +66,7 @@ def _get_drive_service():
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            # Local OAuth flow crashes on headless servers (Docker, Fly.io, CI).
+            # Local OAuth flow crashes on headless servers (Docker, Render, CI).
             # We catch it to advise generating token.json locally first.
             try:
                 flow = InstalledAppFlow.from_client_secrets_file(cred_path, SCOPES)
@@ -74,7 +74,7 @@ def _get_drive_service():
             except Exception as e:
                 raise Exception(
                     "Google Drive OAuth requires an interactive browser to complete the first-time "
-                    "authorisation flow. This fails on headless servers (Docker, Fly.io, CI).\n"
+                    "authorisation flow. This fails on headless servers (Docker, Render, CI).\n"
                     "To fix this:\n"
                     "  1. Run `python backend/drive_loader.py` on your LOCAL machine to generate "
                     "token.json.\n"

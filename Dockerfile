@@ -1,7 +1,7 @@
 # Use a slim Python 3.11 base image
 FROM python:3.11-slim
 
-# Create a non-root user (Hugging Face runs as uid 1000)
+# Create a non-root user so the server does not run as root
 RUN useradd -m -u 1000 user
 
 # Set working directory
@@ -26,8 +26,9 @@ RUN chown -R user:user /app
 # Switch to the non-root user
 USER user
 
-# Hugging Face Spaces routes traffic to port 7860 by default
-EXPOSE 7860
+# Most hosts (including Render) pass the port in $PORT; default to 8000
+ENV PORT=8000
+EXPOSE 8000
 
-# Run the FastAPI server on port 7860
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+# Run the FastAPI server on $PORT
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT}"]
