@@ -40,10 +40,10 @@ Every query passes through a stateful LangGraph machine. The agent dynamically r
 flowchart TD
     A([User Query]) --> B
 
-    B["plan_search\nUse raw question as query"]
+    B["plan_search\nDetect summary requests"]
     B --> C
 
-    C["retrieve\nFetch up to 25 chunks from ChromaDB"]
+    C["retrieve\nFetch 25 chunks (200 for summaries) from ChromaDB"]
     C --> D
 
     D{"evaluate_relevance\nStrict Prompt Evaluation"}
@@ -57,11 +57,19 @@ flowchart TD
     F["generate_answer\nGemini 2.5 Flash\nSynthesize final response"]
     F --> G
 
-    G{"check_hallucination\nIs answer grounded?"}
+    G{"check_hallucination\nIs every claim supported by the context?"}
 
     G -- "Grounded" --> H([Return Answer])
-    G -- "Unsafe" --> I([Reject Answer])
+    G -- "Unsupported claim" --> I([Reject Answer])
 ```
+
+### Hallucination Check
+The relevance grader runs **before** generation and only checks the retrieved chunks. The `check_hallucination` node runs **after** generation and checks the answer itself:
+
+- Gemini (temperature 0) receives the context and the answer, and replies only `yes` (every claim is supported) or `no`.
+- `no` replaces the answer with a safe message instead of showing unsupported claims.
+- It is skipped when there is nothing to verify: no answer was generated, the answer is the "cannot find" refusal, or the request is a document summary (up to 200 chunks, which would double the token cost).
+- If the check call itself fails, the answer is returned and the failure is logged, so the user is not blocked.
 
 ### Graph State Breakdown
 The `GraphState` passes vital information across nodes:
@@ -70,6 +78,8 @@ The `GraphState` passes vital information across nodes:
 - `documents`: List of context strings (from DB or Web).
 - `relevance_scores`: Tracking mathematical confidence.
 - `needs_web_search` / `used_web_search`: Flags indicating routing and tracking for the final output.
+- `answer_generated`: True only when the LLM actually produced an answer, so the hallucination check knows there is something to verify.
+- `is_grounded`: Result of the hallucination check (`True` grounded, `False` rejected, `None` not checked).
 
 ---
 
@@ -84,7 +94,7 @@ AutoDoc RAG/
 │   ├── database.py         # ChromaDB operations wrapper, session isolation
 │   ├── drive_loader.py     # Google Drive OAuth 2.0 integration & fetching
 │   ├── config.py           # Pydantic settings loading (.env parsing)
-│   ├── tests/              # Backend API contract tests
+│   ├── tests/              # API contract tests and agent graph / hallucination check tests
 │   ├── requirements.txt    # Python dependencies
 │   ├── .env                # Backend environment variables
 │   ├── credentials.json    # Google OAuth credentials (required for Drive)
